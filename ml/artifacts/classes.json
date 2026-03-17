@@ -1,0 +1,12 @@
+{
+  "classes": [
+    "hemorrhagic",
+    "ischemic",
+    "normal"
+  ],
+  "class_to_idx": {
+    "hemorrhagic": 0,
+    "ischemic": 1,
+    "normal": 2
+  }
+}
