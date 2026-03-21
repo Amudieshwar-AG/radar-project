@@ -7,6 +7,8 @@ export interface PredictionResult {
   strokeType?: string;
   accuracy: number;
   detectedAbnormalities?: string[];
+  comparisonImage?: string; // Base64 data URL for side-by-side comparison
+  annotatedImage?: string; // Base64 data URL for annotated image with heatmap
 }
 
 class StrokeDetectionModel {

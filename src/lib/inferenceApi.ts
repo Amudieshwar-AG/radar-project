@@ -5,6 +5,8 @@ type ApiResponse = {
   confidence: number; // 0..1
   hasStroke: boolean;
   strokeType?: string | null;
+  comparisonImage?: string; // Base64 data URL
+  annotatedImage?: string; // Base64 data URL
 };
 
 export async function predictWithBackend(file: File): Promise<PredictionResult> {
@@ -16,10 +18,22 @@ export async function predictWithBackend(file: File): Promise<PredictionResult> 
   const form = new FormData();
   form.append('file', file);
 
-  const res = await fetch(`${baseUrl.replace(/\/$/, '')}/predict`, {
+  // Try visualized endpoint first, fallback to standard if not available
+  let endpoint = '/predict-visualized';
+  let res = await fetch(`${baseUrl.replace(/\/$/, '')}${endpoint}`, {
     method: 'POST',
     body: form
   });
+
+  // Fallback to standard endpoint if visualized not available
+  if (!res.ok && res.status === 404) {
+    endpoint = '/predict';
+    form.append('file', file); // Re-append since FormData was consumed
+    res = await fetch(`${baseUrl.replace(/\/$/, '')}${endpoint}`, {
+      method: 'POST',
+      body: form
+    });
+  }
 
   if (!res.ok) {
     const text = await res.text();
@@ -38,7 +52,10 @@ export async function predictWithBackend(file: File): Promise<PredictionResult> 
     accuracy: 0,
     detectedAbnormalities: [
       `Backend label: ${data.label}`,
-      'Inference: FastAPI (PyTorch)'
-    ]
+      'Inference: FastAPI (PyTorch)',
+      data.comparisonImage ? 'Grad-CAM visualization available' : ''
+    ].filter(Boolean),
+    comparisonImage: data.comparisonImage,
+    annotatedImage: data.annotatedImage,
   };
 }

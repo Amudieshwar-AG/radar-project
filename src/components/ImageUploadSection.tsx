@@ -379,7 +379,38 @@ const ImageUploadSection = () => {
 
                 {/* Prediction Results */}
                 {predictionResult && (
-                  <div className="mt-6 p-6 bg-gradient-to-br from-primary/5 to-accent/5 border-2 border-accent/20 rounded-xl">
+                  <div className="mt-6 space-y-6">
+                    {/* Visualization - Uploaded vs Output (no text overlays) */}
+                    {uploadedImage && predictionResult.annotatedImage && (
+                      <div className="p-6 bg-gradient-to-br from-accent/5 to-primary/5 border-2 border-accent/30 rounded-xl">
+                        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                          <Brain className="w-5 h-5 text-accent" />
+                          Uploaded vs Output
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="rounded-lg overflow-hidden bg-secondary border border-border">
+                            <img
+                              src={uploadedImage}
+                              alt="Uploaded CT scan"
+                              className="w-full h-auto"
+                            />
+                          </div>
+                          <div className="rounded-lg overflow-hidden bg-secondary border border-border">
+                            <img
+                              src={predictionResult.annotatedImage}
+                              alt="Output image with circled region"
+                              className="w-full h-auto"
+                            />
+                          </div>
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-3 text-center">
+                          Left: uploaded image. Right: output with circled area only.
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Analysis Results Card */}
+                    <div className="p-6 bg-gradient-to-br from-primary/5 to-accent/5 border-2 border-accent/20 rounded-xl">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center">
                         <Brain className="w-6 h-6 text-white" />
@@ -453,6 +484,7 @@ const ImageUploadSection = () => {
                           </ul>
                         </div>
                       )}
+                    </div>
                     </div>
                   </div>
                 )}
